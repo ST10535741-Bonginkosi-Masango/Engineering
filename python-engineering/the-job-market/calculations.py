@@ -13,14 +13,18 @@ def badge_calculator(num_people, full_name, num_completed_jobs):
         else:
             badge_level = "Bronze"
 
-        print(
-            f"{full_name[i]} has completed {num_completed_jobs[i]} jobs "
-            f"and earned a {badge_level} badge."
-        )
-
 
 num_people = int(input("How many people would you like to rank? "))
 full_name = []
 num_completed_jobs = []
 
 badge_calculator(num_people, full_name, num_completed_jobs)
+
+
+
+#in availability add distance affecting availability. 
+#If the worker is too far away, they may not be available for a job.
+#This can be done by adding a distance attribute to the worker class 
+# and then checking the distance when determining availability.
+
+

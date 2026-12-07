@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body{font:16px Arial,sans-serif;max-width:850px;margin:30px auto;padding:0 16px;color:#1f2937;background:#f8fafc}
+    h1{margin-bottom:8px} .muted{color:#64748b} .panel{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin:16px 0}
+    textarea{width:100%;min-height:150px;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+    button{border:0;border-radius:8px;padding:11px 16px;font-weight:600;cursor:pointer;margin:8px 8px 0 0;background:#1d4ed8;color:white}
+    button.secondary{background:#475569} button:disabled{opacity:.5;cursor:wait}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;padding:12px;border-radius:8px}
+    .status{padding:10px;border-radius:8px;background:#eff6ff;color:#1e40af;margin-top:12px}
+    .warning{font-size:13px;color:#92400e;background:#fffbeb;padding:10px;border-radius:8px}
+  </style>
+</head>
+<body>
+  <h1>Tutor Enquiry Assistant</h1>
+  <p class="muted">Turn a parent’s message into a structured lead and a reply draft.</p>
+  <div class="panel">
+    <label for="enquiry"><strong>Parent or student enquiry</strong></label>
+    <textarea id="enquiry" placeholder="Example: Hi, my son is in Grade 9 and needs Maths help twice a week after 3pm. Do you offer online lessons?"></textarea>
+    <button id="analyze" onclick="analyze()">Analyze enquiry</button>
+    <div id="status" class="status" hidden></div>
+  </div>
+  <div id="results" class="panel" hidden>
+    <h2>Lead details</h2><pre id="lead"></pre>
+    <h2>Reply draft</h2><pre id="reply"></pre>
+    <p class="warning">Review the draft before sending. This app does not send email or confirm tutor availability.</p>
+    <button id="save" class="secondary" onclick="saveLead()">Save lead to Google Sheets</button>
+  </div>
+  <script>
+    let latestAnalysis = null;
+    function setStatus(message){const el=document.getElementById('status');el.textContent=message;el.hidden=false;}
+    function setBusy(b){document.getElementById('analyze').disabled=b;document.getElementById('save').disabled=b;}
+    function analyze(){
+      const text=document.getElementById('enquiry').value.trim();
+      if(!text){setStatus('Enter an enquiry first.');return;}
+      setBusy(true);setStatus('Analyzing enquiry with Gemini…');
+      google.script.run.withSuccessHandler(result=>{
+        latestAnalysis=result;
+        const lead={...result};delete lead.reply_draft;
+        document.getElementById('lead').textContent=JSON.stringify(lead,null,2);
+        document.getElementById('reply').textContent=result.reply_draft;
+        document.getElementById('results').hidden=false;
+        setStatus('Analysis complete. Review the lead and draft before saving.');setBusy(false);
+      }).withFailureHandler(error=>{setStatus(error.message||String(error));setBusy(false);}).analyzeEnquiry(text);
+    }
+    function saveLead(){
+      if(!latestAnalysis){setStatus('Analyze an enquiry before saving.');return;}
+      setBusy(true);setStatus('Saving lead to Google Sheets…');
+      google.script.run.withSuccessHandler(result=>{setStatus(result.message);setBusy(false);})
+        .withFailureHandler(error=>{setStatus(error.message||String(error));setBusy(false);}).saveLead(latestAnalysis);
+    }
+  </script>
+</body>
+</html>

@@ -1,24 +1,69 @@
+# usual routine for validating user input.
+# Check the data type.
+# Clean whitespace.
+# Check minimum length.
+# Reject digits.
+# Accept the remaining input.
+
+
 def validate_worker_id(worker_id):
+    if not isinstance(worker_id, str):
+        return False
+    worker_id = worker_id.strip()
+    if len(worker_id) != 6:
+        return False
+
+    if worker_id[:2] != "JOB":
+        return False
+    elif worker_id [2:6].isdigit() == False:
+        return False
+    
     if not worker_id:
         return False
     return True
 
+    
 def validate_full_name(full_name):
-    if not full_name:
+    if not isinstance(full_name, str):
         return False
-    return True
-def validate_hourly_rate(hourly_rate):
-    if  hourly_rate <= 0:
+
+    full_name = full_name.strip()
+
+    if len(full_name) < 2:
         return False
+
+    for character in full_name:
+        if character.isdigit():
+            return False
+
     return True
+
+def valid_hourly_rate(hourly_rate):
+    try:
+        hourly_rate = float(hourly_rate)
+    except (ValueError, TypeError):
+        return None, 
+    if isinstance(hourly_rate, bool):
+        return False   
+    if not isinstance(hourly_rate, (int, float)):
+        return False
+
+    return True, hourly_rate > 0
+
+
 def validate_availability(availability):
-    if not availability:
-        return False
-    return True
+    if isinstance(availability, str):
+        availability = availability.strip().lower()
+
+        valid_values = ["busy" , "available", "unavailable"]
+        if availability in valid_values:
+            return True
+    return False
 
 
 
 def validate_badgelevel(badgelevel):
+
     if not badgelevel:
         return False
     return True
@@ -27,7 +72,7 @@ def validate_badgelevel(badgelevel):
 # import java.util.Scanner;
 
 
-# public class BadgeLevelSorter {
+# pciublic class BadgeLevelSorter {
 # public static void main(String[] args) 
 #     {
 #         Scanner input = new Scanner (System.in);
