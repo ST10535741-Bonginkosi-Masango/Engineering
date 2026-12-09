@@ -1,0 +1,151 @@
+
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const products = [
+  {
+    slug: "print-collection-01",
+    name: "Golden Hour",
+    category: "Fine Art Photography",
+    price: 350,
+    image:
+      "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    slug: "print-collection-02",
+    name: "Quiet Horizons",
+    category: "Landscape Photography",
+    price: 450,
+    image:
+      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    slug: "print-collection-03",
+    name: "Natural Forms",
+    category: "Fine Art Photography",
+    price: 550,
+    image:
+      "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    slug: "print-collection-04",
+    name: "Coastal Calm",
+    category: "Travel Photography",
+    price: 650,
+    image:
+      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85"
+  }
+];
+---
+
+<BaseLayout
+  title="Shop | STUDIO."
+  description="Shop fine art photography and carefully curated photographic prints."
+>
+  <section class="shop-page">
+    <div class="shop-intro">
+      <span class="eyebrow">The collection</span>
+      <h1>Shop the prints</h1>
+      <p>
+        Discover photographic prints selected to bring character and
+        calm into your space.
+      </p>
+    </div>
+
+    <div class="products">
+      {products.map((product) => (
+        <a class="product" href={`/product/${product.slug}/`}>
+          <div class="product-image">
+            <img
+              src={product.image}
+              alt={product.name}
+              loading="lazy"
+            />
+          </div>
+
+          <h2>{product.name}</h2>
+          <p class="category">{product.category}</p>
+          <p class="price">From R{product.price.toFixed(2)}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .shop-page {
+    padding: 75px 8%;
+  }
+
+  .shop-intro {
+    margin-bottom: 45px;
+  }
+
+  .shop-intro h1 {
+    margin: 15px 0;
+    font-size: clamp(45px, 6vw, 65px);
+  }
+
+  .shop-intro p {
+    max-width: 550px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 45px 25px;
+  }
+
+  .product {
+    min-width: 0;
+  }
+
+  .product-image {
+    overflow: hidden;
+    background: #eae7df;
+  }
+
+  .product-image img {
+    width: 100%;
+    height: 430px;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .product:hover .product-image img {
+    transform: scale(1.04);
+  }
+
+  .product h2 {
+    margin: 16px 0 5px;
+    font-size: 25px;
+  }
+
+  .product .category {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .product .price {
+    margin-top: 10px;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  @media (max-width: 750px) {
+    .shop-page {
+      padding: 50px 6%;
+    }
+
+    .products {
+      grid-template-columns: 1fr;
+    }
+
+    .product-image img {
+      height: 350px;
+    }
+  }
+</style>
